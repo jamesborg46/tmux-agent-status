@@ -1,0 +1,16 @@
+#!/bin/sh
+# agent-window-name — set a default tmux window name (repo/branch) for a new
+# agent session. The agent itself refines this to a short task name later
+# (see the CLAUDE.md rule). Run from the SessionStart hook.
+
+[ -z "$TMUX" ] && exit 0   # not inside tmux → nothing to do
+
+repo=$(git rev-parse --show-toplevel 2>/dev/null)
+name=$(basename "${repo:-$PWD}")
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ -n "$branch" ]; then
+  tmux rename-window -t "$TMUX_PANE" "$name/$branch"
+else
+  tmux rename-window -t "$TMUX_PANE" "$name"
+fi

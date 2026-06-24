@@ -1,0 +1,26 @@
+#!/bin/sh
+# agent-status — report an agent's state into the current tmux window.
+#
+# Usage: agent-status <working|done|attention|idle>
+#
+# This is the single source of truth for iconography. Agents (Claude, Codex,
+# ...) only ever report a state keyword; the icon/colour mapping lives here.
+# State is stored in per-window tmux user options, which the status bar reads
+# natively (see agent-status.tmux). No state files, no render-time scripts.
+
+[ -z "$TMUX" ] && exit 0   # not inside tmux → nothing to do
+
+case "$1" in
+  working)   icon='~'; color='yellow' ;;
+  done)      icon='✓'; color='green'  ;;
+  attention) icon='!'; color='red'    ;;
+  idle|*)    icon='';  color=''       ;;   # idle / unknown → clear indicator
+esac
+
+if [ -n "$icon" ]; then
+  tmux set-option -w -t "$TMUX_PANE" @agent_status "$icon"
+  tmux set-option -w -t "$TMUX_PANE" @agent_status_fg "$color"
+else
+  tmux set-option -uw -t "$TMUX_PANE" @agent_status
+  tmux set-option -uw -t "$TMUX_PANE" @agent_status_fg
+fi
